@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import archiver = require('archiver');
+const archiver = require('archiver');
 import { Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 
