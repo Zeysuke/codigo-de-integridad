@@ -1,0 +1,10 @@
+{
+  "name": "codigo-de-integridad-quindio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "cd server && npm install && npx prisma generate && cd ../client && npm install",
+    "build": "cd client && npm run build",
+    "start": "cd server && npx tsx src/app.ts"
+  }
+}
