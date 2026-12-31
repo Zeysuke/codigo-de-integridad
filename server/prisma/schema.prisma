@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleCode {
+  ADMINISTRADOR
+  GESTOR_INTEGRIDAD
+  EQUIPO_CODIGO_INTEGRIDAD
+  EQUIPO_GESCO
+  EQUIPO_TALENTO_HUMANO
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  code        RoleCode         @unique
+  name        String
+  description String?
+  users       User[]
+  permissions RolePermission[]
+  activities  PlanActivity[]   @relation("ResponsibleRole")
+}
+
+model RolePermission {
+  id           Int     @id @default(autoincrement())
+  roleId       Int
+  module       String
+  canView      Boolean @default(true)
+  canCreate    Boolean @default(false)
+  canEdit      Boolean @default(false)
+  canApprove   Boolean @default(false)
+  canDelete    Boolean @default(false)
+  canExportZip Boolean @default(false)
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, module])
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  fullName     String
+  documentId   String     @unique
+  email        String     @unique
+  passwordHash String
+  position     String
+  dependency   String
+  signatureUrl String?
+  isActive     Boolean    @default(true)
+  roleId       Int
+  role         Role       @relation(fields: [roleId], references: [id])
+  createdAt    DateTime   @default(now())
+  auditLogs    AuditLog[]
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model StaffDirectory {
+  id         Int     @id @default(autoincrement())
+  fullName   String
+  documentId String  @unique
+  entity     String  @default("Gobernación del Quindío")
+  dependency String
+  position   String
+  phone      String?
+  email      String?
+  isActive   Boolean @default(true)
+}
+
+model TemplateCatalog {
+  id       Int     @id @default(autoincrement())
+  category String
+  label    String
+  content  String  @db.Text
+  isActive Boolean @default(true)
+}
+
+model NewsPost {
+  id          Int      @id @default(autoincrement())
+  title       String
+  summary     String   @db.Text
+  content     String   @db.Text
+  category    String
+  coverImage  String?
+  isPublished Boolean  @default(true)
+  authorName  String
+  createdAt   DateTime @default(now())
+}
+
+model RepositoryDoc {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?  @db.Text
+  category    String
+  fileUrl     String
+  fileType    String
+  uploadedBy  String
+  createdAt   DateTime @default(now())
+}
+
+model AttendanceSheet {
+  id         Int                @id @default(autoincrement())
+  code       String             @unique
+  dependency String
+  eventDate  DateTime
+  eventTime  String
+  topic      String
+  attendees  AttendanceRecord[]
+  minutes    MeetingMinute[]
+  evidences  ActivityEvidence[]
+  createdAt  DateTime           @default(now())
+}
+
+model AttendanceRecord {
+  id                Int             @id @default(autoincrement())
+  attendanceSheetId Int
+  fullName          String
+  documentId        String
+  entity            String
+  position          String
+  phone             String?
+  email             String?
+  signatureUrl      String?
+
+  attendanceSheet AttendanceSheet @relation(fields: [attendanceSheetId], references: [id], onDelete: Cascade)
+}
+
+model MeetingMinute {
+  id                Int                @id @default(autoincrement())
+  consecutiveNumber String             @unique
+  year              Int
+  meetingDate       DateTime
+  startTime         String
+  endTime           String
+  location          String
+  hasAttendanceList Boolean            @default(true)
+  attendanceSheetId Int?
+  objective         String             @db.Text
+  attendeesJson     Json
+  agendaJson        Json
+  thematicContent   String             @db.Text
+  conclusions       String             @db.Text
+  commitmentsJson   Json
+  photosJson        Json?
+  nextMeetingInfo   String?
+  responsibleName   String
+  responsibleRole   String
+  responsibleSign   String?
+  elaboratedBy      String             @default("José Duvan Lizarazo Cubillos")
+  elaboratedRole    String             @default("Jefe de Oficina OCIG")
+  status            String             @default("BORRADOR")
+  attendanceSheet   AttendanceSheet?   @relation(fields: [attendanceSheetId], references: [id])
+  evidences         ActivityEvidence[]
+  createdAt         DateTime           @default(now())
+}
+
+model InstitutionalCircular {
+  id             Int      @id @default(autoincrement())
+  circularNumber String   @unique
+  year           Int
+  recipient      String   @db.Text
+  sender         String   @default("SECRETARIA ADMINISTRATIVA – DIRECCIÓN ADMINISTRATIVA DE TALENTO HUMANO")
+  subject        String
+  introText      String   @db.Text
+  scheduleJson   Json
+  closingText    String   @db.Text
+  secretaryName  String   @default("JOHAN SEBASTIAN CAÑON SOSA")
+  secretaryTitle String   @default("SECRETARIO ADMINISTRATIVO")
+  directorName   String   @default("DIANA MILENA GIRALDO LIEVANO")
+  directorTitle  String   @default("DIRECTORA ADMINISTRATIVA DE TALENTO HUMANO")
+  projectedBy    String
+  reviewedBy     String
+  createdAt      DateTime @default(now())
+}
+
+model StrategicProgram {
+  id          Int            @id @default(autoincrement())
+  name        String
+  year        Int
+  description String?        @db.Text
+  activities  PlanActivity[]
+}
+
+model PlanActivity {
+  id                Int                @id @default(autoincrement())
+  programId         Int
+  name              String
+  responsibleRoleId Int
+  targetQuantity    Int
+  weightPercentage  Float
+  scheduledMonths   Json
+  deadlineDate      DateTime
+  status            String             @default("PENDIENTE")
+  program           StrategicProgram   @relation(fields: [programId], references: [id], onDelete: Cascade)
+  responsibleRole   Role               @relation("ResponsibleRole", fields: [responsibleRoleId], references: [id])
+  executions        ActivityEvidence[]
+}
+
+model ActivityEvidence {
+  id                Int              @id @default(autoincrement())
+  activityId        Int
+  executionNumber   Int
+  executionMonth    Int
+  executionDate     DateTime
+  hasMinute         Boolean          @default(false)
+  minuteId          Int?
+  minuteFileUrl     String?
+  hasAttendance     Boolean          @default(false)
+  attendanceSheetId Int?
+  attendanceFileUrl String?
+  hasVisualMedia    Boolean          @default(false)
+  visualMediaJson   Json?
+  validationStatus  String           @default("INCOMPLETO")
+  reviewerNotes     String?          @db.Text
+  validatedBy       String?
+  validatedAt       DateTime?
+
+  activity        PlanActivity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  minute          MeetingMinute?   @relation(fields: [minuteId], references: [id])
+  attendanceSheet AttendanceSheet? @relation(fields: [attendanceSheetId], references: [id])
+  createdAt       DateTime         @default(now())
+}

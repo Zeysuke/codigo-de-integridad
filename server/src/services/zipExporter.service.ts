@@ -1,0 +1,141 @@
+import fs from 'fs';
+import path from 'path';
+import archiver from 'archiver';
+import { Response } from 'express';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+export interface ZipFilterOptions {
+  year: number;
+  programId?: number;
+  responsibleRoleId?: number;
+  startMonth?: number;
+  endMonth?: number;
+}
+
+export class ZipExporterService {
+  private uploadsRoot = path.resolve(__dirname, '../../');
+
+  private sanitizeFolderName(name: string): string {
+    return name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .replace(/_+/g, '_')
+      .substring(0, 50);
+  }
+
+  private getMonthName(month: number): string {
+    const months = [
+      '01_Enero', '02_Febrero', '03_Marzo', '04_Abril',
+      '05_Mayo', '06_Junio', '07_Julio', '08_Agosto',
+      '09_Septiembre', '10_Octubre', '11_Noviembre', '12_Diciembre',
+    ];
+    return months[month - 1] || `Mes_${month}`;
+  }
+
+  async streamEvidenceZip(res: Response, filters: ZipFilterOptions): Promise<void> {
+    const evidences = await prisma.activityEvidence.findMany({
+      where: {
+        executionMonth: {
+          gte: filters.startMonth || 1,
+          lte: filters.endMonth || 12,
+        },
+        activity: {
+          program: {
+            year: filters.year,
+            ...(filters.programId ? { id: filters.programId } : {}),
+          },
+          ...(filters.responsibleRoleId ? { responsibleRoleId: filters.responsibleRoleId } : {}),
+        },
+      },
+      include: {
+        activity: {
+          include: {
+            program: true,
+            responsibleRole: true,
+          },
+        },
+        minute: true,
+        attendanceSheet: true,
+      },
+      orderBy: [{ executionMonth: 'asc' }, { activityId: 'asc' }],
+    });
+
+    const zipFilename = `Evidencias_Integridad_Quindio_${filters.year}.zip`;
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${zipFilename}"`);
+
+    const archive = archiver('zip', { zlib: { level: 9 } });
+    archive.on('error', (err) => {
+      throw err;
+    });
+
+    archive.pipe(res);
+
+    const summaryLines: string[] = [
+      'PROGRAMA;MES;ACTIVIDAD;EQUIPO_RESPONSABLE;EJECUCION_N;ESTADO_VALIDACION;ACTA_F_CIG_03;ASISTENCIA_F_CIG_04;FOTOS_VIDEOS',
+    ];
+
+    for (const ev of evidences) {
+      const progFolder = this.sanitizeFolderName(ev.activity.program.name);
+      const monthFolder = this.getMonthName(ev.executionMonth);
+      const actFolder = `Act_${ev.activity.id}_${this.sanitizeFolderName(ev.activity.name)}_Ej${ev.executionNumber}`;
+      const basePath = `${progFolder}/${monthFolder}/${actFolder}`;
+
+      if (ev.minuteFileUrl) {
+        const fullMinutePath = path.join(this.uploadsRoot, ev.minuteFileUrl);
+        if (fs.existsSync(fullMinutePath)) {
+          const ext = path.extname(fullMinutePath);
+          const code = ev.minute?.consecutiveNumber ? `_${ev.minute.consecutiveNumber}` : '';
+          archive.file(fullMinutePath, { name: `${basePath}/01_Acta_F-CIG-03${code}${ext}` });
+        }
+      }
+
+      if (ev.attendanceFileUrl) {
+        const fullAttPath = path.join(this.uploadsRoot, ev.attendanceFileUrl);
+        if (fs.existsSync(fullAttPath)) {
+          const ext = path.extname(fullAttPath);
+          const code = ev.attendanceSheet?.code ? `_${ev.attendanceSheet.code}` : '';
+          archive.file(fullAttPath, { name: `${basePath}/02_Asistencia_F-CIG-04${code}${ext}` });
+        }
+      }
+
+      const mediaList = (ev.visualMediaJson as Array<{ type: string; url: string; caption?: string }>) || [];
+      const videoLinks: string[] = [];
+
+      mediaList.forEach((media, idx) => {
+        if (media.type === 'image') {
+          const fullImgPath = path.join(this.uploadsRoot, media.url);
+          if (fs.existsSync(fullImgPath)) {
+            const ext = path.extname(fullImgPath);
+            archive.file(fullImgPath, {
+              name: `${basePath}/03_Registro_Visual/Foto_${String(idx + 1).padStart(2, '0')}${ext}`,
+            });
+          }
+        } else if (media.type === 'video_link') {
+          videoLinks.push(`Video ${idx + 1}: ${media.url} (${media.caption || 'Sin descripción'})`);
+        }
+      });
+
+      if (videoLinks.length > 0) {
+        archive.append(videoLinks.join('\n'), {
+          name: `${basePath}/03_Registro_Visual/Enlaces_Videos.txt`,
+        });
+      }
+
+      summaryLines.push(
+        `"${ev.activity.program.name}";"${monthFolder}";"${ev.activity.name}";"${ev.activity.responsibleRole.name}";${ev.executionNumber};"${ev.validationStatus}";"${ev.hasMinute ? 'SI' : 'NO'}";"${ev.hasAttendance ? 'SI' : 'NO'}";"${ev.hasVisualMedia ? 'SI' : 'NO'}"`
+      );
+    }
+
+    archive.append('\uFEFF' + summaryLines.join('\n'), {
+      name: `00_Indice_Consolidado_Evidencias_${filters.year}.csv`,
+    });
+
+    await archive.finalize();
+  }
+}
+
+export const zipExporterService = new ZipExporterService();
