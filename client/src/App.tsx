@@ -902,64 +902,75 @@ export function App() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-                            <div className="bg-white p-6 rounded-2xl border shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h3 className="font-bold text-slate-800">Porcentaje de Cumplimiento por Actividad</h3>
-                    <div className="flex items-center gap-3 text-[11px] text-slate-600">
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-800 inline-block"></span>100% Cumplida</span>
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>En proceso</span>
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block"></span>0% Pendiente</span>
-                    </div>
-                  </div>
-                  <div style={{ height: Math.max(240, chartData.length * 46) }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 44, left: 4, bottom: 4 }}>
-                        <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
-                        <YAxis type="category" dataKey="code" width={54} tick={{ fontSize: 12, fontWeight: 700, fill: '#1e293b' }} />
-                        <Tooltip
-                          cursor={{ fill: '#f8fafc' }}
-                          content={({ active, payload }) => {
-                            if (!active || !payload || !payload.length) return null;
-                            const item = payload[0].payload;
-                            return (
-                              <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-lg max-w-xs text-xs space-y-1">
-                                <p className="font-bold text-emerald-900">{item.code} — {item.avance}% de cumplimiento</p>
-                                <p className="text-slate-700 leading-snug">{item.name}</p>
-                                <p className="text-slate-400 pt-1">Responsable: {item.responsible}</p>
-                              </div>
-                            );
-                          }}
-                        />
-                        <Bar dataKey="avance" radius={[0, 6, 6, 0]} barSize={22} background={{ fill: '#f1f5f9', radius: 6 }}>
-                          {chartData.map((entry, idx) => (
-                            <Cell
-                              key={idx}
-                              fill={entry.avance >= 100 ? '#065f46' : entry.avance > 0 ? '#f59e0b' : '#cbd5e1'}
+                            {(() => {
+                const detailedChartData = (analytics?.activities || []).map((a: any, idx: number) => ({
+                  code: `Act. ${idx + 1}`,
+                  name: a.activityName || chartData[idx]?.name || `Actividad ${idx + 1}`,
+                  responsible: a.responsibleRole || 'Equipo de Integridad',
+                  avance: Math.round(Number(a.percentage ?? chartData[idx]?.avance ?? 0)),
+                  labelPct: `${Math.round(Number(a.percentage ?? chartData[idx]?.avance ?? 0))}%`,
+                }));
+                return (
+                  <div className="bg-white p-6 rounded-2xl border shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 className="font-bold text-slate-800">Porcentaje de Cumplimiento por Actividad</h3>
+                        <div className="flex items-center gap-3 text-[11px] text-slate-600">
+                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-800 inline-block"></span>100% Cumplida</span>
+                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>En proceso</span>
+                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block"></span>0% Pendiente</span>
+                        </div>
+                      </div>
+                      <div style={{ height: Math.max(240, detailedChartData.length * 46) }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={detailedChartData} layout="vertical" margin={{ top: 4, right: 44, left: 4, bottom: 4 }}>
+                            <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
+                            <YAxis type="category" dataKey="code" width={54} tick={{ fontSize: 12, fontWeight: 700, fill: '#1e293b' }} />
+                            <Tooltip
+                              cursor={{ fill: '#f8fafc' }}
+                              content={({ active, payload }) => {
+                                if (!active || !payload || !payload.length) return null;
+                                const item = payload[0].payload;
+                                return (
+                                  <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-lg max-w-xs text-xs space-y-1">
+                                    <p className="font-bold text-emerald-900">{item.code} — {item.avance}% de cumplimiento</p>
+                                    <p className="text-slate-700 leading-snug">{item.name}</p>
+                                    <p className="text-slate-400 pt-1">Responsable: {item.responsible}</p>
+                                  </div>
+                                );
+                              }}
                             />
-                          ))}
-                          <LabelList dataKey="labelPct" position="right" style={{ fontSize: 11, fontWeight: 700, fill: '#334155' }} />
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 space-y-1.5 max-h-40 overflow-y-auto">
-                  {chartData.map((item) => (
-                    <div key={item.code} className="flex items-start justify-between gap-2 text-xs">
-                      <p className="text-slate-600 leading-tight">
-                        <span className="font-bold text-slate-800">{item.code}:</span> {item.name}
-                      </p>
-                      <span className={`shrink-0 font-bold px-2 py-0.5 rounded-full text-[11px] ${
-                        item.avance >= 100 ? 'bg-emerald-100 text-emerald-800' :
-                        item.avance > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
-                      }`}>
-                        {item.avance}%
-                      </span>
+                            <Bar dataKey="avance" radius={[0, 6, 6, 0]} barSize={22} background={{ fill: '#f1f5f9', radius: 6 }}>
+                              {detailedChartData.map((entry, idx) => (
+                                <Cell
+                                  key={idx}
+                                  fill={entry.avance >= 100 ? '#065f46' : entry.avance > 0 ? '#f59e0b' : '#cbd5e1'}
+                                />
+                              ))}
+                              <LabelList dataKey="labelPct" position="right" style={{ fontSize: 11, fontWeight: 700, fill: '#334155' }} />
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              </div>
+                    <div className="mt-4 pt-3 border-t border-slate-100 space-y-1.5 max-h-40 overflow-y-auto">
+                      {detailedChartData.map((item) => (
+                        <div key={item.code} className="flex items-start justify-between gap-2 text-xs">
+                          <p className="text-slate-600 leading-tight">
+                            <span className="font-bold text-slate-800">{item.code}:</span> {item.name}
+                          </p>
+                          <span className={`shrink-0 font-bold px-2 py-0.5 rounded-full text-[11px] ${
+                            item.avance >= 100 ? 'bg-emerald-100 text-emerald-800' :
+                            item.avance > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+                          }`}>
+                            {item.avance}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="bg-white p-6 rounded-2xl border shadow-sm space-y-3">
                 <h3 className="font-bold text-slate-800 flex items-center gap-2">
