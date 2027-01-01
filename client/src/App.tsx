@@ -4,7 +4,7 @@ import {
   Download, Plus, CheckCircle2, AlertTriangle, Clock, Newspaper, FolderOpen,
   Building2, Send, Sparkles, Archive
 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } 
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell , LabelList } from 'recharts';
 import api from './api';
 
 type Tab = 'portal' | 'documentos' | 'plan' | 'analitica' | 'roles';
@@ -253,13 +253,324 @@ export function App() {
     loadPrivateData();
   };
 
-  const chartData = (analytics?.activities || []).map((a: any, idx: number) => ({
-    code: `Act. ${idx + 1}`,
-    fullName: a.name || a.activityName || `Actividad ${idx + 1}`,
-    responsible: a.responsibleRole || 'Equipo de Integridad',
-    avance: Math.round(Number(a.progress ?? a.percentage ?? 0)),
-    labelPct: `${Math.round(Number(a.progress ?? a.percentage ?? 0))}%`,
-  }));
+  const chartData = analytics.activities.map((a) => {
+    const approved = a.executions.filter((e: any) => e.validationStatus === 'APROBADO').length;
+    const pct = a.targetQuantity > 0 ? Math.min(100, Math.round((approved / a.targetQuantity) * 100)) : 0;
+    return { name: a.name.substring(0, 22), avance: pct };
+  });
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
+      <header className="bg-emerald-900 text-white shadow-lg border-b-4 border-amber-400">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="bg-amber-400 text-emerald-950 p-2.5 rounded-xl shadow">
+              <ShieldCheck className="w-7 h-7" />
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-widest text-emerald-200 font-semibold">
+                GobernaciÃ³n del QuindÃ­o Â· DirecciÃ³n Administrativa de Talento Humano
+              </p>
+              <h1 className="text-xl font-bold tracking-tight">
+                Sistema de GestiÃ³n del CÃ³digo de Integridad (MIPG)
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {user ? (
+              <div className="flex items-center gap-3 bg-emerald-800/80 px-3.5 py-2 rounded-xl border border-emerald-700">
+                <div className="text-right">
+                  <p className="text-sm font-semibold leading-tight">{user.fullName}</p>
+                  <p className="text-xs text-amber-300">{user.role?.name}</p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="p-2 bg-red-600/90 hover:bg-red-600 rounded-lg text-white transition"
+                  title="Cerrar sesiÃ³n"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowLoginModal(true)}
+                className="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold px-4 py-2 rounded-xl shadow transition"
+              >
+                <LogIn className="w-4 h-4" /> Acceso Institucional
+              </button>
+            )}
+          </div>
+        </div>
+
+        <nav className="bg-emerald-950/70 border-t border-emerald-800">
+          <div className="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-2">
+            <button
+              onClick={() => setActiveTab('portal')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
+                activeTab === 'portal' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
+              }`}
+            >
+              <Building2 className="w-4 h-4" /> Portal Ciudadano
+            </button>
+
+            {user && (
+              <>
+                <button
+                  onClick={() => setActiveTab('documentos')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
+                    activeTab === 'documentos' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
+                  }`}
+                >
+                  <FileText className="w-4 h-4" /> Generador Oficial (F-CIG)
+                </button>
+                <button
+                  onClick={() => setActiveTab('plan')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
+                    activeTab === 'plan' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
+                  }`}
+                >
+                  <CheckSquare className="w-4 h-4" /> Plan de AcciÃ³n y Evidencias
+                </button>
+                <button
+                  onClick={() => setActiveTab('analitica')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
+                    activeTab === 'analitica' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
+                  }`}
+                >
+                  <BarChart3 className="w-4 h-4" /> AnalÃ­tica e Informes ZIP
+                </button>
+                {user.role?.code === 'ADMINISTRADOR' && (
+                  <button
+                    onClick={() => setActiveTab('roles')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
+                      activeTab === 'roles' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
+                    }`}
+                  >
+                    <Users className="w-4 h-4" /> Roles y Permisos RBAC
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </nav>
+      </header>
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+        {statusMsg && (
+          <div className="mb-6 bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-xl flex items-center justify-between">
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600" /> {statusMsg}
+            </span>
+            <button onClick={() => setStatusMsg('')} className="text-xs underline">Cerrar</button>
+          </div>
+        )}
+
+        {activeTab === 'portal' && (
+          <div className="space-y-8">
+            <section className="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white rounded-2xl p-8 shadow-md">
+              <span className="bg-amber-400 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full uppercase">
+                Sexta DimensiÃ³n MIPG Â· GestiÃ³n del Conocimiento e Integridad
+              </span>
+              <h2 className="text-3xl font-extrabold mt-3">
+                Valores del Servicio PÃºblico en el Departamento del QuindÃ­o
+              </h2>
+              <p className="text-emerald-100 mt-2 max-w-3xl">
+                Promovemos la apropiaciÃ³n de los valores institucionales (Honestidad, Respeto, Compromiso, Diligencia y Justicia)
+                mediante transparencia, control social y seguimiento riguroso a nuestras jornadas departamentales.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
+                {[
+                  { val: 'Honestidad', desc: 'Actuar siempre con fundamento en la verdad y transparencia.' },
+                  { val: 'Respeto', desc: 'Reconocer, valorar y tratar de manera digna a todas las personas.' },
+                  { val: 'Compromiso', desc: 'Ser consciente de la importancia del rol como servidor pÃºblico.' },
+                  { val: 'Diligencia', desc: 'Cumplir los deberes y responsabilidades con atenciÃ³n y prontitud.' },
+                  { val: 'Justicia', desc: 'Actuar con imparcialidad garantizando los derechos ciudadanos.' },
+                ].map((item) => (
+                  <div key={item.val} className="bg-white/10 backdrop-blur p-4 rounded-xl border border-white/15">
+                    <h3 className="font-bold text-amber-300">{item.val}</h3>
+                    <p className="text-xs text-emerald-50 mt-1">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 className="text-lg font-bold text-emerald-900 flex items-center gap-2 mb-4">
+                  <Newspaper className="w-5 h-5 text-emerald-600" /> Cartelera de Jornadas y Noticias
+                </h3>
+                {news.length === 0 ? (
+                  <p className="text-sm text-slate-500">
+                    AÃºn no hay boletines publicados. Inicie sesiÃ³n con su rol institucional para publicar jornadas.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {news.map((n) => (
+                      <article key={n.id} className="border-b border-slate-100 pb-3">
+                        <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                          {n.category}
+                        </span>
+                        <h4 className="font-bold text-slate-900 mt-1">{n.title}</h4>
+                        <p className="text-sm text-slate-600 mt-1">{n.summary}</p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 className="text-lg font-bold text-emerald-900 flex items-center gap-2 mb-4">
+                  <FolderOpen className="w-5 h-5 text-amber-600" /> Repositorio Normativo y PedagÃ³gico
+                </h3>
+                {repoDocs.length === 0 ? (
+                  <p className="text-sm text-slate-500">
+                    El repositorio pÃºblico estÃ¡ listo para publicar guÃ­as, decretos y piezas pedagÃ³gicas del CÃ³digo de Integridad.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {repoDocs.map((d) => (
+                      <div key={d.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border">
+                        <div>
+                          <p className="font-semibold text-sm">{d.title}</p>
+                          <p className="text-xs text-slate-500">{d.category} Â· {d.fileType}</p>
+                        </div>
+                        <a href={d.fileUrl} target="_blank" rel="noreferrer" className="text-emerald-700 hover:text-emerald-900">
+                          <Download className="w-5 h-5" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'documentos' && user && (
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+              <div>
+                <h2 className="text-xl font-bold text-emerald-950 flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-amber-500" /> Generador Automatizado de Formatos de Calidad
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Diligencie los datos institucionales para inyectar automÃ¡ticamente en las plantillas oficiales .DOCX y .PDF
+                </p>
+              </div>
+              <div className="flex gap-2">
+                {[
+                  { id: 'asistencia', label: 'Asistencia (F-CIG-04)' },
+                  { id: 'acta', label: 'Acta de ReuniÃ³n (F-CIG-03)' },
+                  { id: 'circular', label: 'Circular Institucional' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => { setDocType(t.id as any); setLastGeneratedDoc(null); }}
+                    className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
+                      docType === t.id ? 'bg-emerald-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {lastGeneratedDoc && (
+              <div className="bg-amber-50 border border-amber-300 p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-bold text-amber-950">Documento {lastGeneratedDoc.code} listo para descarga</p>
+                  <p className="text-xs text-amber-800">Si la plantilla .docx estÃ¡ cargada en server/templates/, ya puedes descargarlo:</p>
+                </div>
+                <div className="flex gap-3">
+                  {lastGeneratedDoc.docxUrl && (
+                    <a href={lastGeneratedDoc.docxUrl} download className="bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2">
+                      <Download className="w-4 h-4" /> Descargar Word (.DOCX)
+                    </a>
+                  )}
+                  {lastGeneratedDoc.pdfUrl && (
+                    <a href={lastGeneratedDoc.pdfUrl} target="_blank" rel="noreferrer" className="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2">
+                      <FileText className="w-4 h-4" /> Ver PDF
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {docType === 'asistencia' && (
+              <form onSubmit={submitAttendance} className="space-y-4">
+                <div className="grid md:grid-cols-4 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Dependencia Convocante</label>
+                    <select
+                      value={attForm.dependency}
+                      onChange={(e) => setAttForm({ ...attForm, dependency: e.target.value })}
+                      className="w-full border rounded-xl px-3 py-2 text-sm"
+                    >
+                      {catalogs.templates.filter((t) => t.category === 'DEPENDENCIA').map((d) => (
+                        <option key={d.id} value={d.content}>{d.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Fecha</label>
+                    <input
+                      type="date"
+                      value={attForm.eventDate}
+                      onChange={(e) => setAttForm({ ...attForm, eventDate: e.target.value })}
+                      className="w-full border rounded-xl px-3 py-2 text-sm"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Hora</label>
+                    <input
+                      type="text"
+                      value={attForm.eventTime}
+                      onChange={(e) => setAttForm({ ...attForm, eventTime: e.target.value })}
+                      className="w-full border rounded-xl px-3 py-2 text-sm"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Tema o Jornada Desarrollada</label>
+                  <input
+                    type="text"
+                    placeholder="Ej: Taller de apropiaciÃ³n del CÃ³digo de Integridad - Valor de la Diligencia"
+                    value={attForm.topic}
+                    onChange={(e) => setAttForm({ ...attForm, topic: e.target.value })}
+                    className="w-full border rounded-xl px-3 py-2 text-sm"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase text-slate-600">Listado de Asistentes</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAttForm({
+                          ...attForm,
+                          attendees: [...attForm.attendees, { fullName: '', documentId: '', entity: 'GobernaciÃ³n del QuindÃ­o', position: '', phone: '', email: '' }],
+                        })
+                      }
+                      className="text-xs bg-emerald-100 text-emerald-900 font-bold px-3 py-1 rounded-lg flex items-center gap-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Agregar Fila
+                    </button>
+                  </div>
+
+                  {attForm.attendees.map((row, idx) => (
+                    <div key={idx} className="grid grid-cols-1 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border">
+                      <input
+                        placeholder="Nombres y Apellidos"
+                        value={row.fullName}
+                        onChange={(e) => {
+                          const list = [...attForm.attendees];
                           list[idx].fullName = e.target.value;
                           setAttForm({ ...attForm, attendees: list });
                         }}
@@ -591,62 +902,21 @@ export function App() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-2xl border shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h3 className="font-bold text-slate-800">Porcentaje de Cumplimiento por Actividad</h3>
-                    <div className="flex items-center gap-3 text-[11px] text-slate-600">
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-800 inline-block"></span>100% Cumplida</span>
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>En proceso</span>
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block"></span>0% Pendiente</span>
-                    </div>
-                  </div>
-                  <div style={{ height: Math.max(240, chartData.length * 46) }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 44, left: 4, bottom: 4 }}>
-                        <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
-                        <YAxis type="category" dataKey="code" width={54} tick={{ fontSize: 12, fontWeight: 700, fill: '#1e293b' }} />
-                        <Tooltip
-                          cursor={{ fill: '#f8fafc' }}
-                          content={({ active, payload }) => {
-                            if (!active || !payload || !payload.length) return null;
-                            const item = payload[0].payload;
-                            return (
-                              <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-lg max-w-xs text-xs space-y-1">
-                                <p className="font-bold text-emerald-900">{item.code} — {item.avance}% de cumplimiento</p>
-                                <p className="text-slate-700 leading-snug">{item.fullName}</p>
-                                <p className="text-slate-400 pt-1">Responsable: {item.responsible}</p>
-                              </div>
-                            );
-                          }}
-                        />
-                        <Bar dataKey="avance" radius={[0, 6, 6, 0]} barSize={22} background={{ fill: '#f1f5f9', radius: 6 }}>
-                          {chartData.map((entry: any, idx: number) => (
-                            <Cell
-                              key={idx}
-                              fill={entry.avance >= 100 ? '#065f46' : entry.avance > 0 ? '#f59e0b' : '#cbd5e1'}
-                            />
-                          ))}
-                          <LabelList dataKey="labelPct" position="right" style={{ fontSize: 11, fontWeight: 700, fill: '#334155' }} />
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 space-y-1.5 max-h-40 overflow-y-auto">
-                  {chartData.map((item: any) => (
-                    <div key={item.code} className="flex items-start justify-between gap-2 text-xs">
-                      <p className="text-slate-600 leading-tight">
-                        <span className="font-bold text-slate-800">{item.code}:</span> {item.fullName}
-                      </p>
-                      <span className={`shrink-0 font-bold px-2 py-0.5 rounded-full text-[11px] ${
-                        item.avance >= 100 ? 'bg-emerald-100 text-emerald-800' :
-                        item.avance > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
-                      }`}>
-                        {item.avance}%
-                      </span>
-                    </div>
-                  ))}
+              <div className="bg-white p-6 rounded-2xl border shadow-sm">
+                <h3 className="font-bold text-slate-800 mb-4">Porcentaje de Cumplimiento por Actividad</h3>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData}>
+                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                      <YAxis domain={[0, 100]} />
+                      <Tooltip />
+                      <Bar dataKey="avance" radius={[6, 6, 0, 0]}>
+                        {chartData.map((_, idx) => (
+                          <Cell key={idx} fill="#065f46" />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
 
