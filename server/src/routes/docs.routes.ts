@@ -6,7 +6,7 @@ import { docGeneratorService } from '../services/docGenerator.service';
 const router = Router();
 const prisma = new PrismaClient();
 
-// Catálogos y Directorio Maestro para autocompletado
+// CatÃ¡logos y Directorio Maestro para autocompletado
 router.get('/catalogs', authenticateToken, async (_req: AuthRequest, res: Response) => {
   const [templates, staff] = await Promise.all([
     prisma.templateCatalog.findMany({ where: { isActive: true } }),
@@ -47,7 +47,7 @@ router.post('/attendance', authenticateToken, checkPermission('documentos', 'can
           create: attendees.map((a: Record<string, string>) => ({
             fullName: a.fullName,
             documentId: a.documentId,
-            entity: a.entity || 'Gobernación del Quindío',
+            entity: a.entity || 'GobernaciÃ³n del QuindÃ­o',
             position: a.position,
             phone: a.phone || '',
             email: a.email || '',
@@ -93,7 +93,7 @@ router.get('/attendance', authenticateToken, async (_req: AuthRequest, res: Resp
   return res.json(list);
 });
 
-// 2. Generar Acta de Reunión (F-CIG-03)
+// 2. Generar Acta de ReuniÃ³n (F-CIG-03)
 router.post('/minutes', authenticateToken, checkPermission('documentos', 'canCreate'), async (req: AuthRequest, res: Response) => {
   try {
     const year = new Date().getFullYear();
@@ -119,7 +119,7 @@ router.post('/minutes', authenticateToken, checkPermission('documentos', 'canCre
         nextMeetingInfo: req.body.nextMeetingInfo || 'Por definir',
         responsibleName: req.body.responsibleName,
         responsibleRole: req.body.responsibleRole,
-        elaboratedBy: req.body.elaboratedBy || 'José Duvan Lizarazo Cubillos',
+        elaboratedBy: req.body.elaboratedBy || 'JosÃ© Duvan Lizarazo Cubillos',
         elaboratedRole: req.body.elaboratedRole || 'Jefe de Oficina OCIG',
         status: 'FINALIZADA',
       },
@@ -165,18 +165,24 @@ router.get('/minutes', authenticateToken, async (_req: AuthRequest, res: Respons
 router.post('/circulars', authenticateToken, checkPermission('documentos', 'canCreate'), async (req: AuthRequest, res: Response) => {
   try {
     const year = new Date().getFullYear();
-    const count = await prisma.institutionalCircular.count({ where: { year } });
-    const circularNumber = `${String(count + 1).padStart(3, '0')}`;
+    const lastCircular = await prisma.institutionalCircular.findFirst({
+      orderBy: { id: 'desc' },
+    });
+    const nextSeq = (lastCircular?.id || 0) + 1;
+    const circularNumber = `${String(nextSeq).padStart(3, '0')}-${year}`;
 
     const circular = await prisma.institutionalCircular.create({
       data: {
         circularNumber,
         year,
         recipient: req.body.recipient,
+        sender: 'SECRETARÍA ADMINISTRATIVA – DIRECCIÓN ADMINISTRATIVA DE TALENTO HUMANO',
         subject: req.body.subject,
         introText: req.body.introText,
         scheduleJson: req.body.scheduleJson || [],
         closingText: req.body.closingText,
+        secretaryName: 'JOHAN SEBASTIÁN CAÑÓN SOSA',
+        directorName: 'DIANA MILENA GIRALDO LIÉVANO',
         projectedBy: req.body.projectedBy || req.user!.fullName,
         reviewedBy: req.body.reviewedBy || 'Jhonny Andrés Garzón Ocampo',
       },
@@ -185,7 +191,7 @@ router.post('/circulars', authenticateToken, checkPermission('documentos', 'canC
     let files = { docxUrl: '', pdfUrl: '' };
     try {
       files = await docGeneratorService.generateDocument('Circular_Institucional', 'evidencias', `Circular_${circularNumber}_${year}`, {
-        circular_no: `${circularNumber} DE ${year}`,
+        circular_no: circularNumber.replace("-", " DE "),
         para: circular.recipient,
         de: circular.sender,
         asunto: circular.subject,

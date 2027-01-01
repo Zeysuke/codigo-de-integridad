@@ -6,7 +6,7 @@ const rbac_middleware_1 = require("../middlewares/rbac.middleware");
 const docGenerator_service_1 = require("../services/docGenerator.service");
 const router = (0, express_1.Router)();
 const prisma = new client_1.PrismaClient();
-// Catálogos y Directorio Maestro para autocompletado
+// CatÃ¡logos y Directorio Maestro para autocompletado
 router.get('/catalogs', rbac_middleware_1.authenticateToken, async (_req, res) => {
     const [templates, staff] = await Promise.all([
         prisma.templateCatalog.findMany({ where: { isActive: true } }),
@@ -45,7 +45,7 @@ router.post('/attendance', rbac_middleware_1.authenticateToken, (0, rbac_middlew
                     create: attendees.map((a) => ({
                         fullName: a.fullName,
                         documentId: a.documentId,
-                        entity: a.entity || 'Gobernación del Quindío',
+                        entity: a.entity || 'GobernaciÃ³n del QuindÃ­o',
                         position: a.position,
                         phone: a.phone || '',
                         email: a.email || '',
@@ -89,7 +89,7 @@ router.get('/attendance', rbac_middleware_1.authenticateToken, async (_req, res)
     });
     return res.json(list);
 });
-// 2. Generar Acta de Reunión (F-CIG-03)
+// 2. Generar Acta de ReuniÃ³n (F-CIG-03)
 router.post('/minutes', rbac_middleware_1.authenticateToken, (0, rbac_middleware_1.checkPermission)('documentos', 'canCreate'), async (req, res) => {
     try {
         const year = new Date().getFullYear();
@@ -114,7 +114,7 @@ router.post('/minutes', rbac_middleware_1.authenticateToken, (0, rbac_middleware
                 nextMeetingInfo: req.body.nextMeetingInfo || 'Por definir',
                 responsibleName: req.body.responsibleName,
                 responsibleRole: req.body.responsibleRole,
-                elaboratedBy: req.body.elaboratedBy || 'José Duvan Lizarazo Cubillos',
+                elaboratedBy: req.body.elaboratedBy || 'JosÃ© Duvan Lizarazo Cubillos',
                 elaboratedRole: req.body.elaboratedRole || 'Jefe de Oficina OCIG',
                 status: 'FINALIZADA',
             },
@@ -158,17 +158,23 @@ router.get('/minutes', rbac_middleware_1.authenticateToken, async (_req, res) =>
 router.post('/circulars', rbac_middleware_1.authenticateToken, (0, rbac_middleware_1.checkPermission)('documentos', 'canCreate'), async (req, res) => {
     try {
         const year = new Date().getFullYear();
-        const count = await prisma.institutionalCircular.count({ where: { year } });
-        const circularNumber = `${String(count + 1).padStart(3, '0')}`;
+        const lastCircular = await prisma.institutionalCircular.findFirst({
+            orderBy: { id: 'desc' },
+        });
+        const nextSeq = (lastCircular?.id || 0) + 1;
+        const circularNumber = `${String(nextSeq).padStart(3, '0')}-${year}`;
         const circular = await prisma.institutionalCircular.create({
             data: {
                 circularNumber,
                 year,
                 recipient: req.body.recipient,
+                sender: 'SECRETARÍA ADMINISTRATIVA – DIRECCIÓN ADMINISTRATIVA DE TALENTO HUMANO',
                 subject: req.body.subject,
                 introText: req.body.introText,
                 scheduleJson: req.body.scheduleJson || [],
                 closingText: req.body.closingText,
+                secretaryName: 'JOHAN SEBASTIÁN CAÑÓN SOSA',
+                directorName: 'DIANA MILENA GIRALDO LIÉVANO',
                 projectedBy: req.body.projectedBy || req.user.fullName,
                 reviewedBy: req.body.reviewedBy || 'Jhonny Andrés Garzón Ocampo',
             },
@@ -176,7 +182,7 @@ router.post('/circulars', rbac_middleware_1.authenticateToken, (0, rbac_middlewa
         let files = { docxUrl: '', pdfUrl: '' };
         try {
             files = await docGenerator_service_1.docGeneratorService.generateDocument('Circular_Institucional', 'evidencias', `Circular_${circularNumber}_${year}`, {
-                circular_no: `${circularNumber} DE ${year}`,
+                circular_no: circularNumber.replace("-", " DE "),
                 para: circular.recipient,
                 de: circular.sender,
                 asunto: circular.subject,
