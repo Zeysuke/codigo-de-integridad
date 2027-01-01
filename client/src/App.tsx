@@ -4,7 +4,7 @@ import {
   Download, Plus, CheckCircle2, AlertTriangle, Clock, Newspaper, FolderOpen,
   Building2, Send, Sparkles, Archive
 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } 
 import api from './api';
 
 type Tab = 'portal' | 'documentos' | 'plan' | 'analitica' | 'roles';
@@ -31,11 +31,11 @@ export function App() {
   const [docType, setDocType] = useState<'asistencia' | 'acta' | 'circular'>('asistencia');
 
   const [attForm, setAttForm] = useState({
-    dependency: 'Secretaría Administrativa - Dirección Administrativa de Talento Humano',
+    dependency: 'SecretarÃ­a Administrativa - DirecciÃ³n Administrativa de Talento Humano',
     eventDate: new Date().toISOString().split('T')[0],
     eventTime: '09:00 AM',
     topic: '',
-    attendees: [{ fullName: '', documentId: '', entity: 'Gobernación del Quindío', position: '', phone: '', email: '' }],
+    attendees: [{ fullName: '', documentId: '', entity: 'GobernaciÃ³n del QuindÃ­o', position: '', phone: '', email: '' }],
   });
   const [lastGeneratedDoc, setLastGeneratedDoc] = useState<{ docxUrl?: string; pdfUrl?: string; code?: string } | null>(null);
 
@@ -43,23 +43,23 @@ export function App() {
     meetingDate: new Date().toISOString().split('T')[0],
     startTime: '08:30 AM',
     endTime: '10:30 AM',
-    location: 'Sala de Juntas Piso 16 - Gobernación del Quindío',
+    location: 'Sala de Juntas Piso 16 - GobernaciÃ³n del QuindÃ­o',
     objective: '',
     thematicContent: '',
     conclusions: '',
     responsibleName: 'Yerson Camilo Piedrahita Artunduaga',
-    responsibleRole: 'Equipo Código de Integridad y GESCO+I',
-    elaboratedBy: 'José Duvan Lizarazo Cubillos',
+    responsibleRole: 'Equipo CÃ³digo de Integridad y GESCO+I',
+    elaboratedBy: 'JosÃ© Duvan Lizarazo Cubillos',
     elaboratedRole: 'Jefe de Oficina OCIG',
   });
 
   const [circForm, setCircForm] = useState({
-    recipient: 'SECRETARIOS DE DESPACHO, DIRECTORES DE DEPARTAMENTO, JEFES DE OFICINA Y SERVIDORES PÚBLICOS',
-    subject: 'JORNADA DE APROPIACIÓN DEL CÓDIGO DE INTEGRIDAD Y VALORES DEL SERVICIO PÚBLICO',
-    introText: 'En el marco de la implementación de la Sexta Dimensión del Modelo Integrado de Planeación y Gestión (MIPG) y el fortalecimiento de la cultura de integridad en la Gobernación del Quindío, se convoca a participar activamente en las siguientes jornadas institucionales:',
-    closingText: 'Agradecemos su compromiso y puntual asistencia para seguir consolidando una gestión pública transparente al servicio de los quindianos.',
+    recipient: 'SECRETARIOS DE DESPACHO, DIRECTORES DE DEPARTAMENTO, JEFES DE OFICINA Y SERVIDORES PÃšBLICOS',
+    subject: 'JORNADA DE APROPIACIÃ“N DEL CÃ“DIGO DE INTEGRIDAD Y VALORES DEL SERVICIO PÃšBLICO',
+    introText: 'En el marco de la implementaciÃ³n de la Sexta DimensiÃ³n del Modelo Integrado de PlaneaciÃ³n y GestiÃ³n (MIPG) y el fortalecimiento de la cultura de integridad en la GobernaciÃ³n del QuindÃ­o, se convoca a participar activamente en las siguientes jornadas institucionales:',
+    closingText: 'Agradecemos su compromiso y puntual asistencia para seguir consolidando una gestiÃ³n pÃºblica transparente al servicio de los quindianos.',
     projectedBy: 'Yerson Camilo Piedrahita Artunduaga',
-    reviewedBy: 'Jhonny Andrés Garzón Ocampo',
+    reviewedBy: 'Jhonny AndrÃ©s GarzÃ³n Ocampo',
   });
 
   const [newProgName, setNewProgName] = useState('');
@@ -102,7 +102,7 @@ export function App() {
       setNews(newsRes.data);
       setRepoDocs(repoRes.data);
     } catch (err) {
-      console.error('Error cargando portal público:', err);
+      console.error('Error cargando portal pÃºblico:', err);
     }
   };
 
@@ -141,7 +141,7 @@ export function App() {
       setShowLoginModal(false);
       setActiveTab('plan');
     } catch (err: any) {
-      setLoginError(err.response?.data?.error || 'Error al iniciar sesión');
+      setLoginError(err.response?.data?.error || 'Error al iniciar sesiÃ³n');
     }
   };
 
@@ -253,324 +253,13 @@ export function App() {
     loadPrivateData();
   };
 
-  const chartData = analytics.activities.map((a) => {
-    const approved = a.executions.filter((e: any) => e.validationStatus === 'APROBADO').length;
-    const pct = a.targetQuantity > 0 ? Math.min(100, Math.round((approved / a.targetQuantity) * 100)) : 0;
-    return { name: a.name.substring(0, 22), avance: pct };
-  });
-
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
-      <header className="bg-emerald-900 text-white shadow-lg border-b-4 border-amber-400">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-amber-400 text-emerald-950 p-2.5 rounded-xl shadow">
-              <ShieldCheck className="w-7 h-7" />
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-widest text-emerald-200 font-semibold">
-                Gobernación del Quindío · Dirección Administrativa de Talento Humano
-              </p>
-              <h1 className="text-xl font-bold tracking-tight">
-                Sistema de Gestión del Código de Integridad (MIPG)
-              </h1>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {user ? (
-              <div className="flex items-center gap-3 bg-emerald-800/80 px-3.5 py-2 rounded-xl border border-emerald-700">
-                <div className="text-right">
-                  <p className="text-sm font-semibold leading-tight">{user.fullName}</p>
-                  <p className="text-xs text-amber-300">{user.role?.name}</p>
-                </div>
-                <button
-                  onClick={handleLogout}
-                  className="p-2 bg-red-600/90 hover:bg-red-600 rounded-lg text-white transition"
-                  title="Cerrar sesión"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => setShowLoginModal(true)}
-                className="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold px-4 py-2 rounded-xl shadow transition"
-              >
-                <LogIn className="w-4 h-4" /> Acceso Institucional
-              </button>
-            )}
-          </div>
-        </div>
-
-        <nav className="bg-emerald-950/70 border-t border-emerald-800">
-          <div className="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-2">
-            <button
-              onClick={() => setActiveTab('portal')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
-                activeTab === 'portal' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
-              }`}
-            >
-              <Building2 className="w-4 h-4" /> Portal Ciudadano
-            </button>
-
-            {user && (
-              <>
-                <button
-                  onClick={() => setActiveTab('documentos')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
-                    activeTab === 'documentos' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
-                  }`}
-                >
-                  <FileText className="w-4 h-4" /> Generador Oficial (F-CIG)
-                </button>
-                <button
-                  onClick={() => setActiveTab('plan')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
-                    activeTab === 'plan' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
-                  }`}
-                >
-                  <CheckSquare className="w-4 h-4" /> Plan de Acción y Evidencias
-                </button>
-                <button
-                  onClick={() => setActiveTab('analitica')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
-                    activeTab === 'analitica' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
-                  }`}
-                >
-                  <BarChart3 className="w-4 h-4" /> Analítica e Informes ZIP
-                </button>
-                {user.role?.code === 'ADMINISTRADOR' && (
-                  <button
-                    onClick={() => setActiveTab('roles')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
-                      activeTab === 'roles' ? 'bg-emerald-700 text-white shadow' : 'text-emerald-200 hover:bg-emerald-900'
-                    }`}
-                  >
-                    <Users className="w-4 h-4" /> Roles y Permisos RBAC
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        </nav>
-      </header>
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
-        {statusMsg && (
-          <div className="mb-6 bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-xl flex items-center justify-between">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" /> {statusMsg}
-            </span>
-            <button onClick={() => setStatusMsg('')} className="text-xs underline">Cerrar</button>
-          </div>
-        )}
-
-        {activeTab === 'portal' && (
-          <div className="space-y-8">
-            <section className="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white rounded-2xl p-8 shadow-md">
-              <span className="bg-amber-400 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full uppercase">
-                Sexta Dimensión MIPG · Gestión del Conocimiento e Integridad
-              </span>
-              <h2 className="text-3xl font-extrabold mt-3">
-                Valores del Servicio Público en el Departamento del Quindío
-              </h2>
-              <p className="text-emerald-100 mt-2 max-w-3xl">
-                Promovemos la apropiación de los valores institucionales (Honestidad, Respeto, Compromiso, Diligencia y Justicia)
-                mediante transparencia, control social y seguimiento riguroso a nuestras jornadas departamentales.
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
-                {[
-                  { val: 'Honestidad', desc: 'Actuar siempre con fundamento en la verdad y transparencia.' },
-                  { val: 'Respeto', desc: 'Reconocer, valorar y tratar de manera digna a todas las personas.' },
-                  { val: 'Compromiso', desc: 'Ser consciente de la importancia del rol como servidor público.' },
-                  { val: 'Diligencia', desc: 'Cumplir los deberes y responsabilidades con atención y prontitud.' },
-                  { val: 'Justicia', desc: 'Actuar con imparcialidad garantizando los derechos ciudadanos.' },
-                ].map((item) => (
-                  <div key={item.val} className="bg-white/10 backdrop-blur p-4 rounded-xl border border-white/15">
-                    <h3 className="font-bold text-amber-300">{item.val}</h3>
-                    <p className="text-xs text-emerald-50 mt-1">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h3 className="text-lg font-bold text-emerald-900 flex items-center gap-2 mb-4">
-                  <Newspaper className="w-5 h-5 text-emerald-600" /> Cartelera de Jornadas y Noticias
-                </h3>
-                {news.length === 0 ? (
-                  <p className="text-sm text-slate-500">
-                    Aún no hay boletines publicados. Inicie sesión con su rol institucional para publicar jornadas.
-                  </p>
-                ) : (
-                  <div className="space-y-4">
-                    {news.map((n) => (
-                      <article key={n.id} className="border-b border-slate-100 pb-3">
-                        <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                          {n.category}
-                        </span>
-                        <h4 className="font-bold text-slate-900 mt-1">{n.title}</h4>
-                        <p className="text-sm text-slate-600 mt-1">{n.summary}</p>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h3 className="text-lg font-bold text-emerald-900 flex items-center gap-2 mb-4">
-                  <FolderOpen className="w-5 h-5 text-amber-600" /> Repositorio Normativo y Pedagógico
-                </h3>
-                {repoDocs.length === 0 ? (
-                  <p className="text-sm text-slate-500">
-                    El repositorio público está listo para publicar guías, decretos y piezas pedagógicas del Código de Integridad.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {repoDocs.map((d) => (
-                      <div key={d.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border">
-                        <div>
-                          <p className="font-semibold text-sm">{d.title}</p>
-                          <p className="text-xs text-slate-500">{d.category} · {d.fileType}</p>
-                        </div>
-                        <a href={d.fileUrl} target="_blank" rel="noreferrer" className="text-emerald-700 hover:text-emerald-900">
-                          <Download className="w-5 h-5" />
-                        </a>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'documentos' && user && (
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-              <div>
-                <h2 className="text-xl font-bold text-emerald-950 flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-amber-500" /> Generador Automatizado de Formatos de Calidad
-                </h2>
-                <p className="text-sm text-slate-500">
-                  Diligencie los datos institucionales para inyectar automáticamente en las plantillas oficiales .DOCX y .PDF
-                </p>
-              </div>
-              <div className="flex gap-2">
-                {[
-                  { id: 'asistencia', label: 'Asistencia (F-CIG-04)' },
-                  { id: 'acta', label: 'Acta de Reunión (F-CIG-03)' },
-                  { id: 'circular', label: 'Circular Institucional' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => { setDocType(t.id as any); setLastGeneratedDoc(null); }}
-                    className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
-                      docType === t.id ? 'bg-emerald-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {lastGeneratedDoc && (
-              <div className="bg-amber-50 border border-amber-300 p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="font-bold text-amber-950">Documento {lastGeneratedDoc.code} listo para descarga</p>
-                  <p className="text-xs text-amber-800">Si la plantilla .docx está cargada en server/templates/, ya puedes descargarlo:</p>
-                </div>
-                <div className="flex gap-3">
-                  {lastGeneratedDoc.docxUrl && (
-                    <a href={lastGeneratedDoc.docxUrl} download className="bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2">
-                      <Download className="w-4 h-4" /> Descargar Word (.DOCX)
-                    </a>
-                  )}
-                  {lastGeneratedDoc.pdfUrl && (
-                    <a href={lastGeneratedDoc.pdfUrl} target="_blank" rel="noreferrer" className="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2">
-                      <FileText className="w-4 h-4" /> Ver PDF
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {docType === 'asistencia' && (
-              <form onSubmit={submitAttendance} className="space-y-4">
-                <div className="grid md:grid-cols-4 gap-4">
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Dependencia Convocante</label>
-                    <select
-                      value={attForm.dependency}
-                      onChange={(e) => setAttForm({ ...attForm, dependency: e.target.value })}
-                      className="w-full border rounded-xl px-3 py-2 text-sm"
-                    >
-                      {catalogs.templates.filter((t) => t.category === 'DEPENDENCIA').map((d) => (
-                        <option key={d.id} value={d.content}>{d.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Fecha</label>
-                    <input
-                      type="date"
-                      value={attForm.eventDate}
-                      onChange={(e) => setAttForm({ ...attForm, eventDate: e.target.value })}
-                      className="w-full border rounded-xl px-3 py-2 text-sm"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Hora</label>
-                    <input
-                      type="text"
-                      value={attForm.eventTime}
-                      onChange={(e) => setAttForm({ ...attForm, eventTime: e.target.value })}
-                      className="w-full border rounded-xl px-3 py-2 text-sm"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Tema o Jornada Desarrollada</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: Taller de apropiación del Código de Integridad - Valor de la Diligencia"
-                    value={attForm.topic}
-                    onChange={(e) => setAttForm({ ...attForm, topic: e.target.value })}
-                    className="w-full border rounded-xl px-3 py-2 text-sm"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-slate-600">Listado de Asistentes</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setAttForm({
-                          ...attForm,
-                          attendees: [...attForm.attendees, { fullName: '', documentId: '', entity: 'Gobernación del Quindío', position: '', phone: '', email: '' }],
-                        })
-                      }
-                      className="text-xs bg-emerald-100 text-emerald-900 font-bold px-3 py-1 rounded-lg flex items-center gap-1"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Agregar Fila
-                    </button>
-                  </div>
-
-                  {attForm.attendees.map((row, idx) => (
-                    <div key={idx} className="grid grid-cols-1 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border">
-                      <input
-                        placeholder="Nombres y Apellidos"
-                        value={row.fullName}
-                        onChange={(e) => {
-                          const list = [...attForm.attendees];
+  const chartData = (analytics?.activities || []).map((a: any, idx: number) => ({
+    code: `Act. ${idx + 1}`,
+    fullName: a.name || a.activityName || `Actividad ${idx + 1}`,
+    responsible: a.responsibleRole || 'Equipo de Integridad',
+    avance: Math.round(Number(a.progress ?? a.percentage ?? 0)),
+    labelPct: `${Math.round(Number(a.progress ?? a.percentage ?? 0))}%`,
+  }));
                           list[idx].fullName = e.target.value;
                           setAttForm({ ...attForm, attendees: list });
                         }}
@@ -578,7 +267,7 @@ export function App() {
                         required
                       />
                       <input
-                        placeholder="Cédula"
+                        placeholder="CÃ©dula"
                         value={row.documentId}
                         onChange={(e) => {
                           const list = [...attForm.attendees];
@@ -600,7 +289,7 @@ export function App() {
                         required
                       />
                       <input
-                        placeholder="Teléfono"
+                        placeholder="TelÃ©fono"
                         value={row.phone}
                         onChange={(e) => {
                           const list = [...attForm.attendees];
@@ -633,7 +322,7 @@ export function App() {
               <form onSubmit={submitMinute} className="space-y-4">
                 <div className="grid md:grid-cols-4 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Fecha Reunión</label>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Fecha ReuniÃ³n</label>
                     <input type="date" value={minForm.meetingDate} onChange={(e) => setMinForm({ ...minForm, meetingDate: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm" required />
                   </div>
                   <div>
@@ -651,12 +340,12 @@ export function App() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Objetivo de la Reunión</label>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Objetivo de la ReuniÃ³n</label>
                   <textarea rows={2} value={minForm.objective} onChange={(e) => setMinForm({ ...minForm, objective: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm" required />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Desarrollo Temático</label>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Desarrollo TemÃ¡tico</label>
                   <textarea rows={4} value={minForm.thematicContent} onChange={(e) => setMinForm({ ...minForm, thematicContent: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm" required />
                 </div>
 
@@ -682,7 +371,7 @@ export function App() {
                   <input type="text" value={circForm.subject} onChange={(e) => setCircForm({ ...circForm, subject: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm" required />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Cuerpo / Introducción</label>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Cuerpo / IntroducciÃ³n</label>
                   <textarea rows={3} value={circForm.introText} onChange={(e) => setCircForm({ ...circForm, introText: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm" required />
                 </div>
                 <div>
@@ -701,10 +390,10 @@ export function App() {
           <div className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <form onSubmit={handleCreateProgram} className="bg-white p-5 rounded-2xl border shadow-sm space-y-3">
-                <h3 className="font-bold text-emerald-900">1. Nuevo Programa Estratégico (2026)</h3>
+                <h3 className="font-bold text-emerald-900">1. Nuevo Programa EstratÃ©gico (2026)</h3>
                 <div className="flex gap-2">
                   <input
-                    placeholder="Ej: Apropiación de Valores y Cultura de Integridad"
+                    placeholder="Ej: ApropiaciÃ³n de Valores y Cultura de Integridad"
                     value={newProgName}
                     onChange={(e) => setNewProgName(e.target.value)}
                     className="flex-1 border rounded-xl px-3 py-2 text-sm"
@@ -766,7 +455,7 @@ export function App() {
 
             <form onSubmit={handleUploadEvidence} className="bg-white p-6 rounded-2xl border-2 border-emerald-200 shadow-sm space-y-4">
               <h3 className="text-lg font-bold text-emerald-950">
-                3. Cargar Evidencia de Ejecución (Checklist Obligatorio de 3 Soportes)
+                3. Cargar Evidencia de EjecuciÃ³n (Checklist Obligatorio de 3 Soportes)
               </h3>
               <div className="grid md:grid-cols-3 gap-4">
                 <div>
@@ -780,13 +469,13 @@ export function App() {
                     <option value="">Seleccione actividad...</option>
                     {programs.flatMap((p) =>
                       p.activities.map((a: any) => (
-                        <option key={a.id} value={a.id}>{p.name} → {a.name}</option>
+                        <option key={a.id} value={a.id}>{p.name} â†’ {a.name}</option>
                       ))
                     )}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">N° Ejecución</label>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">NÂ° EjecuciÃ³n</label>
                   <input
                     type="number"
                     min={1}
@@ -796,7 +485,7 @@ export function App() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Fecha Ejecución</label>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Fecha EjecuciÃ³n</label>
                   <input
                     type="date"
                     value={evForm.executionDate}
@@ -816,7 +505,7 @@ export function App() {
                   <input type="file" onChange={(e) => setAttendanceFile(e.target.files?.[0] || null)} className="text-xs w-full" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-emerald-900 mb-1">Paso 3: Registro Fotográfico / Video</label>
+                  <label className="block text-xs font-bold text-emerald-900 mb-1">Paso 3: Registro FotogrÃ¡fico / Video</label>
                   <input type="file" multiple accept="image/*" onChange={(e) => setPhotoFiles(e.target.files)} className="text-xs w-full mb-1" />
                   <input
                     placeholder="O enlaces de video separados por coma"
@@ -828,7 +517,7 @@ export function App() {
               </div>
 
               <button type="submit" className="bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-6 py-2.5 rounded-xl text-sm">
-                Registrar Ejecución en el Sistema
+                Registrar EjecuciÃ³n en el Sistema
               </button>
             </form>
 
@@ -840,7 +529,7 @@ export function App() {
                     <div className="flex flex-wrap justify-between items-center gap-2">
                       <div>
                         <p className="font-bold text-slate-900">{act.name}</p>
-                        <p className="text-xs text-slate-500">Responsable: {act.responsibleRole?.name} · Meta: {act.targetQuantity}</p>
+                        <p className="text-xs text-slate-500">Responsable: {act.responsibleRole?.name} Â· Meta: {act.targetQuantity}</p>
                       </div>
                       <span className="text-xs font-bold bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full">
                         {act.executions.filter((e: any) => e.validationStatus === 'APROBADO').length} / {act.targetQuantity} Aprobadas
@@ -850,15 +539,15 @@ export function App() {
                     {act.executions.map((ev: any) => (
                       <div key={ev.id} className="bg-white p-3 rounded-lg border flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div className="flex items-center gap-3">
-                          <span className="font-bold">Ejecución #{ev.executionNumber}</span>
+                          <span className="font-bold">EjecuciÃ³n #{ev.executionNumber}</span>
                           <span className={ev.hasMinute ? 'text-emerald-700 font-semibold' : 'text-red-500'}>
-                            {ev.hasMinute ? '✔ Acta' : '✘ Sin Acta'}
+                            {ev.hasMinute ? 'âœ” Acta' : 'âœ˜ Sin Acta'}
                           </span>
                           <span className={ev.hasAttendance ? 'text-emerald-700 font-semibold' : 'text-red-500'}>
-                            {ev.hasAttendance ? '✔ Asistencia' : '✘ Sin Asistencia'}
+                            {ev.hasAttendance ? 'âœ” Asistencia' : 'âœ˜ Sin Asistencia'}
                           </span>
                           <span className={ev.hasVisualMedia ? 'text-emerald-700 font-semibold' : 'text-red-500'}>
-                            {ev.hasVisualMedia ? '✔ Fotos/Video' : '✘ Sin Visual'}
+                            {ev.hasVisualMedia ? 'âœ” Fotos/Video' : 'âœ˜ Sin Visual'}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -891,7 +580,7 @@ export function App() {
             <div className="bg-white p-6 rounded-2xl border shadow-sm flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold text-emerald-950">Tablero de Cumplimiento FURAG / MIPG 2026</h2>
-                <p className="text-sm text-slate-500">Descargue el paquete jerarquizado de evidencias listo para auditoría</p>
+                <p className="text-sm text-slate-500">Descargue el paquete jerarquizado de evidencias listo para auditorÃ­a</p>
               </div>
               <button
                 onClick={handleDownloadZip}
@@ -902,27 +591,68 @@ export function App() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-2xl border shadow-sm">
-                <h3 className="font-bold text-slate-800 mb-4">Porcentaje de Cumplimiento por Actividad</h3>
-                <div className="h-64">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData}>
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis domain={[0, 100]} />
-                      <Tooltip />
-                      <Bar dataKey="avance" radius={[6, 6, 0, 0]}>
-                        {chartData.map((_, idx) => (
-                          <Cell key={idx} fill="#065f46" />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+              <div className="bg-white p-6 rounded-2xl border shadow-sm flex flex-col justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 className="font-bold text-slate-800">Porcentaje de Cumplimiento por Actividad</h3>
+                    <div className="flex items-center gap-3 text-[11px] text-slate-600">
+                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-800 inline-block"></span>100% Cumplida</span>
+                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>En proceso</span>
+                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block"></span>0% Pendiente</span>
+                    </div>
+                  </div>
+                  <div style={{ height: Math.max(240, chartData.length * 46) }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 44, left: 4, bottom: 4 }}>
+                        <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
+                        <YAxis type="category" dataKey="code" width={54} tick={{ fontSize: 12, fontWeight: 700, fill: '#1e293b' }} />
+                        <Tooltip
+                          cursor={{ fill: '#f8fafc' }}
+                          content={({ active, payload }) => {
+                            if (!active || !payload || !payload.length) return null;
+                            const item = payload[0].payload;
+                            return (
+                              <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-lg max-w-xs text-xs space-y-1">
+                                <p className="font-bold text-emerald-900">{item.code} — {item.avance}% de cumplimiento</p>
+                                <p className="text-slate-700 leading-snug">{item.fullName}</p>
+                                <p className="text-slate-400 pt-1">Responsable: {item.responsible}</p>
+                              </div>
+                            );
+                          }}
+                        />
+                        <Bar dataKey="avance" radius={[0, 6, 6, 0]} barSize={22} background={{ fill: '#f1f5f9', radius: 6 }}>
+                          {chartData.map((entry: any, idx: number) => (
+                            <Cell
+                              key={idx}
+                              fill={entry.avance >= 100 ? '#065f46' : entry.avance > 0 ? '#f59e0b' : '#cbd5e1'}
+                            />
+                          ))}
+                          <LabelList dataKey="labelPct" position="right" style={{ fontSize: 11, fontWeight: 700, fill: '#334155' }} />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 space-y-1.5 max-h-40 overflow-y-auto">
+                  {chartData.map((item: any) => (
+                    <div key={item.code} className="flex items-start justify-between gap-2 text-xs">
+                      <p className="text-slate-600 leading-tight">
+                        <span className="font-bold text-slate-800">{item.code}:</span> {item.fullName}
+                      </p>
+                      <span className={`shrink-0 font-bold px-2 py-0.5 rounded-full text-[11px] ${
+                        item.avance >= 100 ? 'bg-emerald-100 text-emerald-800' :
+                        item.avance > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+                      }`}>
+                        {item.avance}%
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
               <div className="bg-white p-6 rounded-2xl border shadow-sm space-y-3">
                 <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 text-amber-500" /> Semáforo de Alertas de Vencimiento
+                  <AlertTriangle className="w-5 h-5 text-amber-500" /> SemÃ¡foro de Alertas de Vencimiento
                 </h3>
                 {analytics.alerts.length === 0 ? (
                   <p className="text-sm text-slate-500">No hay alertas pendientes en este periodo.</p>
@@ -937,7 +667,7 @@ export function App() {
                         al.severity === 'ROJO' ? 'bg-red-100 text-red-800' :
                         al.severity === 'AMARILLO' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
                       }`}>
-                        <Clock className="w-3.5 h-3.5" /> {al.daysLeft} días
+                        <Clock className="w-3.5 h-3.5" /> {al.daysLeft} dÃ­as
                       </span>
                     </div>
                   ))
@@ -961,7 +691,7 @@ export function App() {
                     <table className="w-full text-xs text-left">
                       <thead>
                         <tr className="bg-slate-100 text-slate-700">
-                          <th className="p-2">Módulo</th>
+                          <th className="p-2">MÃ³dulo</th>
                           <th className="p-2 text-center">Ver</th>
                           <th className="p-2 text-center">Crear</th>
                           <th className="p-2 text-center">Editar</th>
@@ -1001,7 +731,7 @@ export function App() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-lg font-bold text-emerald-950">Acceso Institucional</h3>
-              <button onClick={() => setShowLoginModal(false)} className="text-slate-400 hover:text-slate-700">✕</button>
+              <button onClick={() => setShowLoginModal(false)} className="text-slate-400 hover:text-slate-700">âœ•</button>
             </div>
             {loginError && <p className="bg-red-50 text-red-700 text-xs p-3 rounded-lg">{loginError}</p>}
             <form onSubmit={handleLogin} className="space-y-4">
@@ -1016,7 +746,7 @@ export function App() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Contraseña</label>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">ContraseÃ±a</label>
                 <input
                   type="password"
                   value={password}
@@ -1034,7 +764,7 @@ export function App() {
       )}
 
       <footer className="bg-slate-900 text-slate-400 text-xs py-6 text-center">
-        Gobernación del Quindío · Secretaría Administrativa · Dirección Administrativa de Talento Humano (GESCO+I e Integridad)
+        GobernaciÃ³n del QuindÃ­o Â· SecretarÃ­a Administrativa Â· DirecciÃ³n Administrativa de Talento Humano (GESCO+I e Integridad)
       </footer>
     </div>
   );
